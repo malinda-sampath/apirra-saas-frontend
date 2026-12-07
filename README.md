@@ -183,6 +183,28 @@ MethodRenderer (details view)
 
 ---
 
+# Privacy & analytics
+
+The hosted site uses [Umami Cloud](https://umami.is), a privacy-first analytics service. Apirra is often pointed at private or internal APIs, so analytics are kept deliberately coarse.
+
+**What is collected**
+- Page views of the app's two pages, `/` and `/explorer`, with query strings and hashes stripped. The spec URL and base URL never appear in the page URL; they are passed through in-memory router state.
+- Two product events, with fixed-vocabulary values only:
+  - `spec_loaded`: `result` (`success` / `fail`) and, on success, `endpointCountBucket` (`1-10` / `11-50` / `50+`).
+  - `request_sent`: `method` (for example `get`, `post`).
+- Umami's standard aggregate data: referrer, browser, OS, device type and country.
+
+**What is never collected**
+- API base URLs, spec URLs, hostnames or request paths.
+- Request or response headers, bodies, parameters, tokens or credentials.
+- OpenAPI spec contents.
+
+**No cookies.** Umami doesn't set cookies or store personal identifiers, and visitors with *Do Not Track* enabled aren't tracked at all (`data-do-not-track`).
+
+**Disabled by default.** The tracking script is added to the build only when `VITE_UMAMI_WEBSITE_ID` is set, and it reports only on `apirra.malindasampath.com`. Local dev, forks and self-hosted builds without that variable send nothing. All tracking goes through `src/shared/analytics.ts`, which does nothing when the tracker isn't loaded.
+
+---
+
 # License and trademark
 
 Apirra is licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.

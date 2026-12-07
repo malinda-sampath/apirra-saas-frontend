@@ -6,6 +6,7 @@ import type { ParsedApiMethod } from "../../features/explorer/types";
 import { highlightJson } from "../../features/explorer/utils/highlightJson";
 import UserInput from "../../shared/components/UserInput";
 import Logo from "../../shared/components/Logo";
+import { endpointCountBucket, trackEvent } from "../../shared/analytics";
 
 // Hosted alongside this app (see public/test-doc.json) so anyone without
 // their own OpenAPI-documented backend can still try every HTTP method.
@@ -248,6 +249,10 @@ const HomePage = () => {
 
       // only navigate if we actually got data
       if (parsed && parsed.length > 0) {
+        trackEvent("spec_loaded", {
+          result: "success",
+          endpointCountBucket: endpointCountBucket(parsed.length),
+        });
         navigate("/explorer", {
           state: {
             endpoints: parsed,
@@ -260,6 +265,7 @@ const HomePage = () => {
       }
     } catch (err) {
       console.error(err);
+      trackEvent("spec_loaded", { result: "fail" });
       setError(errorMessage);
     } finally {
       setLoading(false);

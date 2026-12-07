@@ -10,6 +10,7 @@ import type {
   OpenAPISpec,
 } from "../../features/explorer/types";
 import Logo from "../../shared/components/Logo";
+import { toTrackedMethod, trackEvent } from "../../shared/analytics";
 
 const ExplorerPage = () => {
   const location = useLocation();
@@ -36,6 +37,8 @@ const ExplorerPage = () => {
 
   const handleExecute = async (payload: ExecutePayload) => {
     setLoading(true);
+    // Only the HTTP verb - never the base URL, path, params or body.
+    trackEvent("request_sent", { method: toTrackedMethod(payload.method) });
 
     try {
       const res = await executeRequest({

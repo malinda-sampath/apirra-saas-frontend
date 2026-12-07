@@ -28,8 +28,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Analytics are only included when the repository variable
+      # VITE_UMAMI_WEBSITE_ID is set (Settings → Secrets and variables →
+      # Actions → Variables). Unset = no tracking script in the build.
       - name: Build
         run: npm run build
+        env:
+          VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID }}
 
       # GitHub Pages has no SPA rewrites: serving index.html as 404.html lets a
       # hard refresh / direct link to /explorer boot the app instead of a 404.
